@@ -23,10 +23,7 @@ test('Incoming Input schema', async () => {
     assert.equal(schema.type, 'object');
     for (const key of [
         'INREACH_MAP_SHARES',
-        'EMERGENCY_TIMEOUT_HOURS',
-        'TEST_MODE',
-        'TEST_DEVICES',
-        'DEBUG'
+        'EMERGENCY_TIMEOUT_HOURS'
     ]) {
         assert.ok(schema.properties[key], `Env schema missing property: ${key}`);
     }
@@ -34,16 +31,36 @@ test('Incoming Input schema', async () => {
     assert.equal(schema.properties.INREACH_MAP_SHARES.type, 'array');
     assert.equal(schema.properties.EMERGENCY_TIMEOUT_HOURS.type, 'number');
     assert.equal(schema.properties.EMERGENCY_TIMEOUT_HOURS.default, 6);
-    assert.equal(schema.properties.TEST_MODE.type, 'boolean');
-    assert.equal(schema.properties.TEST_MODE.default, false);
-    assert.equal(schema.properties.DEBUG.type, 'boolean');
-    assert.equal(schema.properties.DEBUG.default, false);
+    assert.equal(schema.properties.DEBUG, undefined);
 
     const share = schema.properties.INREACH_MAP_SHARES.items;
     for (const key of ['ShareId', 'CallSign', 'Password', 'CoTType', 'IconsetPath']) {
         assert.ok(share.properties[key], `Share schema missing property: ${key}`);
     }
     assert.deepEqual(share.required, ['ShareId']);
+});
+
+test('Test mode settings only exist in images built with ENABLE_TEST_MODE', async () => {
+    const saved = process.env.ENABLE_TEST_MODE;
+
+    try {
+        const task = await Task.init();
+
+        delete process.env.ENABLE_TEST_MODE;
+        const production = await task.schema(SchemaType.Input, DataFlowType.Incoming);
+        assert.equal(production.properties.TEST_MODE, undefined);
+        assert.equal(production.properties.TEST_DEVICES, undefined);
+
+        process.env.ENABLE_TEST_MODE = 'true';
+        const demo = await task.schema(SchemaType.Input, DataFlowType.Incoming);
+        assert.equal(demo.properties.TEST_MODE.type, 'boolean');
+        assert.equal(demo.properties.TEST_MODE.default, false);
+        assert.equal(demo.properties.TEST_DEVICES.type, 'array');
+        assert.ok(demo.properties.INREACH_MAP_SHARES);
+    } finally {
+        if (saved === undefined) delete process.env.ENABLE_TEST_MODE;
+        else process.env.ENABLE_TEST_MODE = saved;
+    }
 });
 
 test('Incoming Output schema', async () => {
