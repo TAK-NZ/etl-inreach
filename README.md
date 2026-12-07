@@ -12,6 +12,13 @@
 
 ### Configuration
 
+#### Garmin Account Setup
+This ETL reads the Garmin **MapShare** KML feed, so MapShare has to be enabled for each account. Sign in at [explore.garmin.com/Social](https://explore.garmin.com/Social) and choose MapShare there. Garmin offers new consumer accounts LiveTrack by default. A LiveTrack page has no KML feed and is not supported, but Garmin lets you switch back to MapShare.
+
+inReach Professional accounts only offer MapShare. One MapShare page then covers every device of the account.
+
+For Garmin Portal Connect (IPC), see [TAK-NZ/CloudTAK#299](https://github.com/TAK-NZ/CloudTAK/issues/299).
+
 #### Real Devices
 Configure `INREACH_MAP_SHARES` with your Garmin InReach MapShare URLs:
 
@@ -29,6 +36,13 @@ Configure `INREACH_MAP_SHARES` with your Garmin InReach MapShare URLs:
   "EMERGENCY_TIMEOUT_HOURS": 6
 }
 ```
+
+**Callsigns:**
+- `CallSign` sets the callsign of every device in the share. Leave it blank for a share with several devices (a Professional account): each device then uses the name shown on the Garmin map.
+- When `CallSign` is blank the Garmin name is used, never the Share ID.
+
+**Feed errors:**
+- A feed that cannot be read (Garmin unreachable, wrong Share ID, MapShare switched off) fails the run after the other shares were submitted, so the layer shows the error in CloudTAK.
 
 **Custom Icons:**
 - `IconsetPath`: Path to custom icon within an iconset (e.g., "Lifelines/communications_infrastructure-gray-halo.png")
@@ -49,7 +63,7 @@ Configure `INREACH_MAP_SHARES` with your Garmin InReach MapShare URLs:
 - Emergency CoTs are separate from device position CoTs, following ATAK emergency handling standards
 
 #### Test Mode
-For development, testing or training without physical devices, enable test mode (only available when `ENABLE_TEST_MODE = true` in build configuration):
+For development, testing or training without physical devices, enable test mode. It is only offered in images built with `ENABLE_TEST_MODE=true` (see [Test Mode Configuration](#test-mode-configuration)), which the Demo deployment uses. In other builds the `TEST_MODE` and `TEST_DEVICES` settings are not shown and are ignored:
 
 ```json
 {
@@ -106,7 +120,6 @@ When `EmergencyMode: true` is set on a test device, it automatically cycles betw
 
 This provides automatic testing of the complete emergency alert lifecycle without manual intervention.
 
-**Note:** Test mode configuration options are only visible in the CloudTAK UI when the ETL is built with `ENABLE_TEST_MODE = true`. Production builds should set this to `false` to hide test functionality.
 
 ## Deployment
 
@@ -149,6 +162,10 @@ As an example:
 ```
 ../CloudTAK/scripts/etl/deploy-etl.sh Demo v1.0.0 --profile tak-nz-demo
 ```
+To build an image with test mode available, for example for Test, pass the build argument through the script:
+```
+../CloudTAK/scripts/etl/deploy-etl.sh Test v1.0.0 --profile tak-nz-test --build-arg ENABLE_TEST_MODE=true
+```
 
 ### CloudTAK Configuration
 
@@ -182,7 +199,7 @@ To run the task, ensure the local [CloudTAK](https://github.com/TAK-NZ/CloudTAK/
 or build to JS and run natively with node
 
 ```
-ts-node task.ts
+npx tsx task.ts
 ```
 
 ```
@@ -192,28 +209,20 @@ node dist/task.js
 ```
 
 ### Test Mode Configuration
+Whether test mode is available is decided when the Docker image is built, by the `ENABLE_TEST_MODE` build argument. It defaults to `false`.
 
-Test mode functionality can be enabled or disabled at build time by modifying the `ENABLE_TEST_MODE` constant in `task.ts`:
-
-```typescript
-// Build-time configuration - change to false for production builds
-const ENABLE_TEST_MODE = true;
+```
+docker build --build-arg ENABLE_TEST_MODE=true .
 ```
 
-**Development builds** (ENABLE_TEST_MODE = true):
-- TEST_MODE and TEST_DEVICES configuration options are available in the UI
-- Simulated device functionality is enabled
-- Suitable for development, testing, and training environments
+**Images with `ENABLE_TEST_MODE=true`** (the Demo deployment in the GitHub workflow):
+- `TEST_MODE` and `TEST_DEVICES` appear in the layer settings
+- Simulated devices can be used for development, testing and training
 
-**Production builds** (ENABLE_TEST_MODE = false):
-- TEST_MODE and TEST_DEVICES configuration options are completely hidden
-- Test mode functionality is disabled and removed from the build
-- Reduces configuration complexity for production deployments
+**Images without it** (production, and the default):
+- `TEST_MODE` and `TEST_DEVICES` are not shown and are ignored, even if a layer has them stored
 
-**To create a production build:**
-1. Change `ENABLE_TEST_MODE = true` to `ENABLE_TEST_MODE = false` in `task.ts`
-2. Build and deploy as normal
-3. Test mode options will not appear in the CloudTAK configuration UI
+To run test mode locally, set `ENABLE_TEST_MODE=true` in the environment before starting the task.
 
 ## License
 

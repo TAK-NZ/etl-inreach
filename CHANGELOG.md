@@ -10,6 +10,21 @@
 
 ## Version History
 
+### v1.5.0 - 2026-12-07
+- :bug: Callsigns no longer default to the Share ID, which put the Share ID into the callsign shown to every TAK user of the layer. A configured `CallSign` still applies to every device of the share, otherwise the name shown on the Garmin map (`Map Display Name`, then `Name`, then `inReach <last 4 of the IMEI>`) is used. Shares with several devices, such as inReach Professional accounts, now get a callsign per device when `CallSign` is left blank
+- :bug: Course is no longer sent while the device is not moving (Garmin marks the heading invalid at speed 0) or when Garmin sends none. It was sent as 0 before
+- :rocket: A feed that cannot be read now fails the run, after the working shares were submitted, so the layer shows the error in CloudTAK. Before, errors were logged and the run succeeded. A zero byte response from Garmin counts as a failure: that is what a wrong Share ID or a share with MapShare switched off returns. A KML document without positions, from a quiet device, is not a failure
+- :rocket: The Garmin `Note` field is added to the CoT remarks when present
+- :rocket: Test mode is now chosen when the image is built. The Dockerfile has an `ENABLE_TEST_MODE` build argument (default `false`) and the settings `TEST_MODE` and `TEST_DEVICES` only exist in images built with `ENABLE_TEST_MODE=true`. Images without it ignore these settings even when a layer has them stored. The `ENABLE_TEST_MODE` constant in `task.ts`, which had to be changed by hand for production, is removed. The Demo job in the deploy workflow builds with test mode, the production job without. For other environments pass `--build-arg ENABLE_TEST_MODE=true` to CloudTAK's `deploy-etl.sh`
+- :rocket: Simulated test devices no longer go through a generated KML document. They produce the same device record as the real feed, and carry no Garmin portal link
+- :rocket: Entries of the emergency state are removed after 7 days without a report, unless the device is still in an emergency. The state also keeps each device's callsign, so an emergency cancelled after a timeout uses the callsign and not `Device <IMEI>`
+- :rocket: `task.ts` is split into `kml.ts` (fetch and parse the MapShare feed), `cot.ts` (CoT features and emergency alerts), `simulator.ts` (test devices) and `device.ts` (shared types)
+- :rocket: Remove the unused `DEBUG` layer setting. The `DEBUG` environment variable still turns on event logging
+- :white_check_mark: Add behaviour tests: parsing of a MapShare export (with the track line) and of several devices, invalid positions, empty and malformed responses, retries, callsign and course rules, SOS start, cancel and timeout, state pruning, test mode being limited to test builds, and a failing share failing the run. `npm test` went from 5 to 33 tests
+- :arrow_up: Update `@tak-ps/etl` to 11.4.1 and `eslint` to 10.16.0, and update the other dependencies within their ranges, which clears the two `npm audit` findings (both in dev-only dependencies). `typescript` stays on 6.x because `typescript-eslint` only supports TypeScript below 6.1
+- :pencil2: README: Garmin account setup (MapShare, not LiveTrack, and Professional accounts), callsigns, feed errors and test mode builds. Fix the `prviate` typo in `package.json` (now `private`) and remove the unused `ts-node` block from `tsconfig.json`
+- :pencil2: The Docker image was built locally with and without `ENABLE_TEST_MODE`, and the schema was read from both images. The push to ECR with `docker buildx --build-arg` was not run
+
 ### v1.4.1 - 2026-11-24
 - :arrow_up: Update `@tak-ps/etl` to `^11.4.0`. CloudTAK v14 requires ETLs to be on ETL-Base v11 or higher. v11 publishes Output schemas as named schemas, so this task needed no change for that, and the release also works with CloudTAK v13
 - :arrow_up: Update the other dependencies within their existing ranges, which clears the `npm audit --production` findings that the deploy workflow checks
