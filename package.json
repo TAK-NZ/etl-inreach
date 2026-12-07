@@ -18,14 +18,14 @@
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@types/xml2js": "^0.4.14",
-        "eslint": "^10.6.0",
+        "eslint": "^10.16.0",
         "tsx": "^4.23.15",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.62.1"
     },
     "dependencies": {
         "@sinclair/typebox": "^0.34.49",
-        "@tak-ps/etl": "^11.4.0",
+        "@tak-ps/etl": "^11.4.1",
         "xml2js": "^0.6.2"
     }
 }
