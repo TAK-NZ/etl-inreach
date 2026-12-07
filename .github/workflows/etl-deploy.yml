@@ -109,9 +109,12 @@ jobs:
           # manifest (capabilities.json) as the com.cloudtak.capabilities OCI annotation
           # so CloudTAK can read it directly from ECR (see @tak-ps/etl's cloudtak-etl CLI)
           echo "Building and pushing Docker image: $FULL_IMAGE_URI"
+          # Demo images offer the simulated test devices (ENABLE_TEST_MODE),
+          # production images do not
           docker buildx build . \
               --platform linux/amd64 \
               --provenance=false \
+              --build-arg ENABLE_TEST_MODE=true \
               --annotation "com.cloudtak.capabilities=$(jq -c . capabilities.json)" \
               --output type=image,oci-mediatypes=true,push=true \
               -t "$FULL_IMAGE_URI"

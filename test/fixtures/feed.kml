@@ -1,0 +1,129 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<kml xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>KML Export 12/7/2026 4:07:02 AM</name>
+    <Style id="style_emergency">
+      <IconStyle>
+        <colorMode>normal</colorMode>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/shapes/caution.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="style_100001">
+      <IconStyle>
+        <color>ffff5500</color>
+        <colorMode>normal</colorMode>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="waypointstyle_100001">
+      <IconStyle>
+        <color>ffff5500</color>
+        <colorMode>normal</colorMode>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="linestyle_100001">
+      <LineStyle>
+        <color>ffff5500</color>
+        <colorMode>normal</colorMode>
+        <width>1</width>
+        <labelVisibility xmlns="http://www.google.com/kml/ext/2.2">false</labelVisibility>
+      </LineStyle>
+    </Style>
+    <Folder>
+      <name>Test Operator</name>
+      <Placemark>
+        <name>Test Operator</name>
+        <visibility>true</visibility>
+        <description />
+        <TimeStamp>
+          <when>2026-03-21T20:14:45Z</when>
+        </TimeStamp>
+        <styleUrl>#style_100001</styleUrl>
+        <ExtendedData>
+          <Data name="Id">
+            <value>100000001</value>
+          </Data>
+          <Data name="Time UTC">
+            <value>3/21/2026 8:14:45 PM</value>
+          </Data>
+          <Data name="Time">
+            <value>3/21/2026 1:14:45 PM</value>
+          </Data>
+          <Data name="Name">
+            <value>Test Operator</value>
+          </Data>
+          <Data name="Map Display Name">
+            <value>Test Operator</value>
+          </Data>
+          <Data name="Device Type">
+            <value>inReach Messenger</value>
+          </Data>
+          <Data name="IMEI">
+            <value>300000000000001</value>
+          </Data>
+          <Data name="Incident Id">
+            <value />
+          </Data>
+          <Data name="Latitude">
+            <value>-41.286460</value>
+          </Data>
+          <Data name="Longitude">
+            <value>174.776236</value>
+          </Data>
+          <Data name="Elevation">
+            <value>874.15 m from MSL</value>
+          </Data>
+          <Data name="Velocity">
+            <value>15.3 km/h</value>
+          </Data>
+          <Data name="Course">
+            <value>202.50 ° True</value>
+          </Data>
+          <Data name="Valid GPS Fix">
+            <value>True</value>
+          </Data>
+          <Data name="In Emergency">
+            <value>False</value>
+          </Data>
+          <Data name="Text">
+            <value />
+          </Data>
+          <Data name="Note">
+            <value />
+          </Data>
+          <Data name="Event">
+            <value>Tracking turned off from device.</value>
+          </Data>
+          <Data name="Device Identifier">
+            <value />
+          </Data>
+          <Data name="SpatialRefSystem">
+            <value>WGS84</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <extrude>false</extrude>
+          <altitudeMode>absolute</altitudeMode>
+          <coordinates>174.776236,-41.286460,874.15</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Test Operator</name>
+        <visibility>true</visibility>
+        <description>Test Operator's track log</description>
+        <styleUrl>#linestyle_100001</styleUrl>
+        <LineString>
+          <tessellate>true</tessellate>
+          <coordinates>174.776000,-41.286000,860.00 174.776236,-41.286460,874.15</coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
