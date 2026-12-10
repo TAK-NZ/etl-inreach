@@ -13,7 +13,7 @@ const { default: Task } = await import('../task.js');
 
 const fixture = await readFile(new URL('./fixtures/feed.kml', import.meta.url), 'utf-8');
 
-type Submitted = { features: Array<{ id?: string | number; properties: Record<string, unknown> }> };
+type Submitted = { schema?: string; features: Array<{ id?: string | number; properties: Record<string, unknown> }> };
 
 /**
  * A task whose CloudTAK calls are replaced: layer environment in, submitted features out
@@ -48,6 +48,7 @@ test('a failing feed fails the run after the working feeds were submitted', asyn
     await assert.rejects(task.control(), /1 of 2 MapShare feeds failed: Lost Operator: Empty response from Garmin/);
 
     assert.equal(submitted.length, 1);
+    assert.equal(submitted[0].schema, 'default', 'the submission names the Output schema, so Field Mappings apply');
     assert.equal(submitted[0].features.length, 1);
     assert.equal(submitted[0].features[0].id, 'inreach-300000000000001');
     assert.equal(submitted[0].features[0].properties.callsign, 'Test Operator');
