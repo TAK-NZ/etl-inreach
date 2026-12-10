@@ -227,7 +227,7 @@
 
 - :bug: Fix Schema Statement
 
-### v1.5.1 - 2026-12-10
+### v1.5.1
 
 - :rocket: Add `CallSign` field and display as simple table
 
