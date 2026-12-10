@@ -68,6 +68,11 @@ const Input = Type.Object({
 // Production images are built without ENABLE_TEST_MODE, which hides the test settings
 const ProductionInput = Type.Omit(Input, ['TEST_MODE', 'TEST_DEVICES']);
 
+// The task publishes a single unnamed Output schema, which @tak-ps/etl exposes under this id.
+// A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
+// does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
+export const OUTPUT_SCHEMA_ID = 'default';
+
 export default class Task extends ETL {
     static name = 'etl-inreach'
     static flow = [ DataFlowType.Incoming ];
@@ -145,7 +150,7 @@ export default class Task extends ETL {
         const emergencyCount = fc.features.filter((f) => f.properties.type === 'b-a-o-tbl').length;
         const cancelCount = fc.features.filter((f) => f.properties.type === 'b-a-o-can').length;
         console.log(`ok - submitting ${totalFeatures} total features with ${emergencyCount} emergency alerts and ${cancelCount} cancel alerts`);
-        await this.submit(fc);
+        await this.submit({ ...fc, schema: OUTPUT_SCHEMA_ID });
 
         // Submit whatever succeeded first, then fail the run so the layer shows
         // the error and the feed failure is not silent
@@ -161,7 +166,7 @@ export default class Task extends ETL {
     private async controlTestMode(devices: Static<typeof Input>['TEST_DEVICES'], timeoutHours: number): Promise<void> {
         if (devices.length === 0) {
             console.log('TEST_MODE enabled but no TEST_DEVICES configured');
-            await this.submit({ type: 'FeatureCollection', features: [] });
+            await this.submit({ type: 'FeatureCollection', schema: OUTPUT_SCHEMA_ID, features: [] });
             return;
         }
 
@@ -218,7 +223,7 @@ export default class Task extends ETL {
         const cancelCount = features.filter((f) => f.properties.type === 'b-a-o-can').length;
         console.log(`TEST_MODE: Generated ${features.length} features with ${emergencyCount} emergency alerts and ${cancelCount} cancel alerts`);
 
-        await this.submit({ type: 'FeatureCollection', features });
+        await this.submit({ type: 'FeatureCollection', schema: OUTPUT_SCHEMA_ID, features });
     }
 }
 
