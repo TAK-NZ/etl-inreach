@@ -10,6 +10,11 @@
 
 ## Version History
 
+### v1.5.1 - 2026-12-10
+- :bug: Submit features with the `default` Output schema, so CloudTAK can style them with the layer's Field Mappings. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's legacy Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`. Includes the empty submissions sent when there is nothing to send
+- :rocket: No Mapping is needed: features without a matching Mapping are delivered as CoT exactly as this task builds them, so a layer that does not use Styles or Mappings sees no change. Define Mappings (schema `default`, destination `CoreFeature`) to adjust styling from CloudTAK
+- :white_check_mark: Test that the task publishes the submitted schema (`test/schema.test.ts`); the existing run test also checks the submission carries the schema
+- :arrow_up: Update dependencies: `@tak-ps/etl` 11.4.1, `@sinclair/typebox` 0.34.52, `eslint` 10.16.0, `typescript-eslint` 8.75.0, `tsx` 4.23.15, and raise the ranges in `package.json` to match. `npm audit` reports 0 vulnerabilities, so the `npm audit --production` CI step passes. `typescript` stays on 6.0.3, as `typescript-eslint` requires below 6.1.0
 ### v1.5.0 - 2026-12-07
 - :bug: Callsigns no longer default to the Share ID, which put the Share ID into the callsign shown to every TAK user of the layer. A configured `CallSign` still applies to every device of the share, otherwise the name shown on the Garmin map (`Map Display Name`, then `Name`, then `inReach <last 4 of the IMEI>`) is used. Shares with several devices, such as inReach Professional accounts, now get a callsign per device when `CallSign` is left blank
 - :bug: Course is no longer sent while the device is not moving (Garmin marks the heading invalid at speed 0) or when Garmin sends none. It was sent as 0 before
@@ -222,7 +227,7 @@
 
 - :bug: Fix Schema Statement
 
-### v1.5.1
+### v1.5.1 - 2026-12-10
 
 - :rocket: Add `CallSign` field and display as simple table
 
