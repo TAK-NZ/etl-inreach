@@ -2,7 +2,7 @@
     "name": "etl-inreach",
     "type": "module",
     "private": true,
-    "version": "1.5.1",
+    "version": "1.5.2",
     "description": "",
     "main": "task.ts",
     "scripts": {
@@ -18,14 +18,14 @@
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@types/xml2js": "^0.4.14",
-        "eslint": "^10.16.0",
-        "tsx": "^4.23.15",
+        "eslint": "^10.17.0",
+        "tsx": "^4.23.18",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.75.0"
+        "typescript-eslint": "^8.79.0"
     },
     "dependencies": {
         "@sinclair/typebox": "^0.34.52",
-        "@tak-ps/etl": "^11.4.1",
+        "@tak-ps/etl": "^11.6.0",
         "xml2js": "^0.6.2"
     }
 }

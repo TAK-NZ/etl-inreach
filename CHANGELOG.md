@@ -9,6 +9,10 @@
 - :tada: when adding new features
 
 ## Version History
+### v1.5.2 - 2026-12-30
+- :arrow_up: Update `@tak-ps/etl` to 11.6.0, which brings `@tak-ps/node-cot` 14.69.0 (it was 14.63.0). node-cot is a peer dependency of `@tak-ps/etl`, so the lockfile resolves it and `package.json` does not list it. Changes of node-cot 14.64.0 to 14.69.0 that touch this task: `from_geojson` adds `.png` to an icon path without an image extension, and writes a `speed` of `0` to `<track>`. No code change was needed
+- :arrow_up: Update `eslint` to 10.17.0, `tsx` to 4.23.18 and `typescript-eslint` to 8.79.0, raise the ranges in `package.json` to match, and update the lockfile. `npm audit` reports 0 vulnerabilities (the `minimatch` finding of the previous lockfile is cleared). `typescript` stays on 6.0.3, as `typescript-eslint` requires below 6.1.0
+- :arrow_up: Build with the `public.ecr.aws/lambda/nodejs:26` image and run the lint workflow and the deploy workflow checks on Node.js 26, as etl-aprs does. `engines` stays at `>= 24`
 
 ### v1.5.1 - 2026-12-10
 - :bug: Submit features with the `default` Output schema, so CloudTAK can style them with the layer's Field Mappings. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's legacy Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`. Includes the empty submissions sent when there is nothing to send
