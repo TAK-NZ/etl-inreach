@@ -38,6 +38,9 @@ test('Incoming Input schema', async () => {
         assert.ok(share.properties[key], `Share schema missing property: ${key}`);
     }
     assert.deepEqual(share.required, ['ShareId']);
+    // CloudTAK shows the icon picker for a property with this hint, and a plain text box without it
+    assert.equal(share.properties.IconsetPath['@widget'], 'icon');
+    assert.equal(share.properties.ShareId['@widget'], undefined);
 });
 
 test('Test mode settings only exist in images built with ENABLE_TEST_MODE', async () => {
@@ -57,6 +60,8 @@ test('Test mode settings only exist in images built with ENABLE_TEST_MODE', asyn
         assert.equal(demo.properties.TEST_MODE.default, false);
         assert.equal(demo.properties.TEST_DEVICES.type, 'array');
         assert.ok(demo.properties.INREACH_MAP_SHARES);
+        assert.equal(demo.properties.TEST_DEVICES.items.properties.IconsetPath['@widget'], 'icon');
+        assert.equal(demo.properties.TEST_DEVICES.items.properties.IMEI['@widget'], undefined);
     } finally {
         if (saved === undefined) delete process.env.ENABLE_TEST_MODE;
         else process.env.ENABLE_TEST_MODE = saved;

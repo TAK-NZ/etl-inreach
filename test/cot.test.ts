@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { STATE_RETENTION_MS, callsignFor, processAlerts, toFeature } from '../cot.js';
+import { ICONSET_UUID, STATE_RETENTION_MS, callsignFor, iconFor, processAlerts, toFeature } from '../cot.js';
 import type { Ephemeral, InputFeature } from '../cot.js';
 import { makeDevice } from './helpers.js';
 
@@ -50,6 +50,36 @@ test('toFeature omits course when the device is not moving or has no heading', (
     assert.equal(toFeature(makeDevice({ speed: 10, course: 0 }), share).properties.course, 0);
 });
 
+test('iconFor accepts what the icon picker stores and the path inside the Responder Icons iconset', () => {
+    const uid = 'a8e5d27f-6a5c-4c4b-9d6b-1f2c3d4e5f60';
+    assert.equal(ICONSET_UUID, 'de450cbf-2ffc-47fb-bd2b-ba2db89b035e');
+    // Icon picker: <iconset uid>/<folder>/<name>
+    assert.equal(iconFor(`${uid}/Operations/rescue`), `${uid}/Operations/rescue`);
+    assert.equal(iconFor(`${uid}/Operations/rescue.png`), `${uid}/Operations/rescue.png`);
+    assert.equal(iconFor(`${uid}:Operations/rescue.png`), `${uid}:Operations/rescue.png`);
+    assert.equal(iconFor('COT_MAPPING_2525B/a-f/a-f-G'), 'COT_MAPPING_2525B/a-f/a-f-G');
+    // A path without an iconset uid is taken from the Responder Icons iconset
+    assert.equal(iconFor('Lifelines/communications_infrastructure-gray-halo.png'), `${ICONSET_UUID}:Lifelines/communications_infrastructure-gray-halo.png`);
+    assert.equal(iconFor('  Lifelines/x  '), `${ICONSET_UUID}:Lifelines/x`);
+    // A uid without a path is not the picker format
+    assert.equal(iconFor(uid), `${ICONSET_UUID}:${uid}`);
+    // inReach has no default icon: unset, or emptied with the trash button of the picker
+    assert.equal(iconFor(undefined), undefined);
+    assert.equal(iconFor(''), undefined);
+    assert.equal(iconFor('   '), undefined);
+});
+test('toFeature keeps the icon of a value stored before the icon picker', () => {
+    // Same CoT icon as before the icon picker: <Responder Icons uid>:<path inside the iconset>
+    const feat = toFeature(makeDevice(), { ShareId: 'abc', IconsetPath: 'Lifelines/communications_infrastructure-gray-halo.png' });
+    assert.equal(feat.properties.icon, 'de450cbf-2ffc-47fb-bd2b-ba2db89b035e:Lifelines/communications_infrastructure-gray-halo.png');
+});
+test('toFeature uses a picker value as it is and sets no icon without IconsetPath', () => {
+    const picked = 'de450cbf-2ffc-47fb-bd2b-ba2db89b035e/Lifelines/communications_infrastructure-gray-halo';
+    assert.equal(toFeature(makeDevice(), { ShareId: 'abc', IconsetPath: picked }).properties.icon, picked);
+    for (const IconsetPath of [undefined, '', '  ']) {
+        assert.equal('icon' in toFeature(makeDevice(), { ShareId: 'abc', IconsetPath }).properties, false);
+    }
+});
 function ephemeral(states: Ephemeral['deviceStates'] = {}): Ephemeral {
     return { deviceStates: states };
 }

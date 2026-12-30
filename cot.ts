@@ -8,7 +8,7 @@ export type InputFeature = Static<typeof Feature.InputFeature>;
 /** Entries of the alert state that are not in emergency are dropped after this long without being seen */
 export const STATE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
-const ICONSET_UUID = 'de450cbf-2ffc-47fb-bd2b-ba2db89b035e';
+export const ICONSET_UUID = 'de450cbf-2ffc-47fb-bd2b-ba2db89b035e';
 
 export const EphemeralSchema = Type.Object({
     deviceStates: Type.Record(Type.String(), Type.Object({
@@ -25,6 +25,18 @@ export const EphemeralSchema = Type.Object({
 
 export type Ephemeral = Static<typeof EphemeralSchema>;
 
+/**
+ * Icon reference of a device, or undefined for no icon (inReach has no default icon).
+ * The icon picker of CloudTAK stores `<iconset uid>/<folder>/<name>`, which is used as it is (the CoT
+ * code turns `uid:path` into the same form and adds `.png`). A path without an iconset uid, such as
+ * `Lifelines/communications_infrastructure-gray-halo.png`, is taken from `ICONSET_UUID`.
+ */
+export function iconFor(iconsetPath: string | undefined): string | undefined {
+    const path = iconsetPath?.trim();
+    if (!path) return undefined;
+    if (path.includes(':') || path.startsWith('COT_MAPPING_') || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\//i.test(path)) return path;
+    return `${ICONSET_UUID}:${path}`;
+}
 /**
  * Callsign for a device. A configured CallSign always wins (it applies to every
  * device of the share, so leave it blank for multi-device Professional
@@ -105,10 +117,8 @@ export function toFeature(device: Device, share: Share): InputFeature {
         feat.properties.course = device.course;
     }
 
-    if (share.IconsetPath) {
-        // Format: iconset-uuid:path
-        (feat.properties as Record<string, unknown>).icon = `${ICONSET_UUID}:${share.IconsetPath}`;
-    }
+    const icon = iconFor(share.IconsetPath);
+    if (icon) (feat.properties as Record<string, unknown>).icon = icon;
 
     return feat;
 }

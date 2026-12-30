@@ -17,7 +17,7 @@ const Input = Type.Object({
         CallSign: Type.Optional(Type.String({ description: 'Human Readable Name of the Operator - Used as the callsign in TAK for every device of this share. Leave blank for shares with several devices (Professional accounts) to use the name shown on the Garmin map' })),
         Password: Type.Optional(Type.String({ description: 'Optional: Garmin Inreach MapShare Password' })),
         CoTType: Type.Optional(Type.String({ description: 'CoT type override', default: 'a-f-G' })),
-        IconsetPath: Type.Optional(Type.String({ description: 'Custom icon path (e.g., Lifelines/communications_infrastructure-gray-halo.png)' }))
+        IconsetPath: Type.Optional(Type.String({ description: 'Custom icon, chosen with the icon picker. Leave blank for no icon', '@widget': 'icon' }))
     }, {
         description: 'Inreach Share IDs to pull data from',
         display: 'table',
@@ -58,7 +58,7 @@ const Input = Type.Object({
             default: 10
         }),
         CoTType: Type.Optional(Type.String({ description: 'CoT type override', default: 'a-f-G' })),
-        IconsetPath: Type.Optional(Type.String({ description: 'Custom icon path (e.g., Lifelines/communications_infrastructure-gray-halo.png)' }))
+        IconsetPath: Type.Optional(Type.String({ description: 'Custom icon, chosen with the icon picker. Leave blank for no icon', '@widget': 'icon' }))
     }), {
         default: [],
         description: 'Test devices configuration'
