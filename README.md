@@ -45,7 +45,7 @@ Configure `INREACH_MAP_SHARES` with your Garmin InReach MapShare URLs:
 - A feed that cannot be read (Garmin unreachable, wrong Share ID, MapShare switched off) fails the run after the other shares were submitted, so the layer shows the error in CloudTAK.
 
 **Custom Icons:**
-- `IconsetPath`: Path to custom icon within an iconset (e.g., "Lifelines/communications_infrastructure-gray-halo.png")
+- `IconsetPath`: Optional. Icon of the devices of this share (and of a test device). CloudTAK shows an icon picker for this field, which stores `<iconset uid>/<folder>/<name>`, and that value is used as it is. A path without an iconset uid (e.g., "Lifelines/communications_infrastructure-gray-halo.png"), as stored by earlier versions, is taken from the iconset `de450cbf-2ffc-47fb-bd2b-ba2db89b035e` (Responder Icons) and gives the same icon as before. A value that contains `:` or starts with `COT_MAPPING_` is also used as it is. Without it, or when blank, no icon is set
 
 **Example with Custom Icon:**
 ```json
